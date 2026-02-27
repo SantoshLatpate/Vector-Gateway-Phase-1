@@ -7,6 +7,12 @@ services:
     volumes:
       - qdrant_storage:/qdrant/storage
 
+  embedding:
+    build: ./deploy/embedding-service
+    ports:
+      - "5000:5000"
+    # First request loads model (~2GB); keep container running
+
   backend:
     build: ./backend
     ports:
@@ -14,9 +20,12 @@ services:
     environment:
       VECTOR_DB_HOST: qdrant
       VECTOR_DB_PORT: "6334"
-      COLLECTION_NAME: vectors
+      COLLECTION_NAME: arxiv_titles
+      VECTOR_SIZE: "768"
+      EMBEDDING_SERVICE_URL: http://embedding:5000/embed
     depends_on:
       - qdrant
+      - embedding
 
   frontend:
     build: ./frontend
